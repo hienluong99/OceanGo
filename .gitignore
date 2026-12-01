@@ -1,0 +1,42 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Docker & LocalStack runtime data
+.docker-data/
+infra/localstack/volume/
+
+# Node.js / Next.js / React Native
+node_modules/
+.next/
+out/
+dist/
+build/
+.expo/
+npm-debug.log*
+
+# PHP / Laravel
+apps/core-api/vendor/
+apps/core-api/storage/*.key
+apps/core-api/storage/logs/*.log
+apps/core-api/bootstrap/cache/*.php
+!apps/core-api/bootstrap/cache/.gitignore
+
+# Go
+services/ais-telemetry/bin/
+*.exe
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
