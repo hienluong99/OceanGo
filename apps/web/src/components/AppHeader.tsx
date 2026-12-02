@@ -20,6 +20,11 @@ export function AppHeader({ user }: { user: UserProfile | null }) {
       label: "Crewing & STCW",
       active: pathname.startsWith("/crewing"),
     },
+    {
+      href: "/fleet",
+      label: "Fleet & MSMC",
+      active: pathname.startsWith("/fleet"),
+    },
   ];
 
   return (

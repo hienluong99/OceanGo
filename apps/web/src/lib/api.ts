@@ -160,6 +160,130 @@ export interface ExpiringCertificatesResponse {
   };
 }
 
+export interface ManningBreakdownRow {
+  rank_id: number;
+  rank_code: string;
+  rank_name: string;
+  department: string;
+  min_required_count: number;
+  target_complement_count: number;
+  onboard_count: number;
+  shortfall: number;
+  is_satisfied: boolean;
+}
+
+export interface VesselStatutoryCertificate {
+  id: number;
+  code: string;
+  name: string;
+  certificate_number: string;
+  issuing_authority: string | null;
+  issue_date: string | null;
+  expiry_date: string | null;
+  next_survey_date: string | null;
+  survey_type: string | null;
+  days_remaining: number | null;
+  alert_level: "green" | "amber" | "red";
+}
+
+export interface OnboardAssignment {
+  id: number;
+  seafarer_id: number;
+  rank_id: number;
+  sign_on_date: string;
+  expected_relief_date: string | null;
+  status: string;
+  seafarer?: {
+    id: number;
+    seafarer_code: string;
+    first_name: string;
+    last_name: string;
+    full_name: string;
+    nationality_iso2: string;
+  };
+  rank?: { id: number; code: string; name: string };
+}
+
+export interface Vessel {
+  id: number;
+  imo_number: string;
+  mmsi: string | null;
+  call_sign: string | null;
+  name: string;
+  vessel_type_id: number;
+  vessel_type?: VesselType;
+  flag_iso2: string;
+  flag?: { iso2: string; name: string };
+  class_society: string | null;
+  year_built: number | null;
+  dwt: number;
+  gross_tonnage: number;
+  net_tonnage: number | null;
+  main_engine_kw: number;
+  main_engine_model: string | null;
+  status: string;
+  statutory_certificates?: VesselStatutoryCertificate[];
+  onboard_assignments?: OnboardAssignment[];
+}
+
+export interface VesselReadiness {
+  vessel_id: number;
+  imo_number: string;
+  name: string;
+  status: string;
+  flag_iso2: string;
+  vessel_type?: VesselType;
+  gross_tonnage: number;
+  dwt: number;
+  main_engine_kw: number;
+  is_safe_to_sail: boolean;
+  min_required_total: number;
+  target_complement_total: number;
+  onboard_total: number;
+  shortfall_total: number;
+  expired_statutory_count: number;
+  expiring_statutory_count: number;
+  manning_breakdown: ManningBreakdownRow[];
+}
+
+export interface FleetReadinessResponse {
+  data: VesselReadiness[];
+  summary: {
+    total_vessels: number;
+    safe_to_sail: number;
+    with_shortfalls: number;
+    total_shortfall_positions: number;
+    expired_statutory_certs: number;
+  };
+}
+
+export interface ComplianceRequirementResult {
+  certificate_type_id: number;
+  code: string;
+  name: string;
+  stcw_regulation: string | null;
+  is_mandatory: boolean;
+  rule_name: string;
+  min_validity_days_on_join: number;
+  status: "satisfied" | "insufficient_validity" | "expired" | "missing";
+  reason: string;
+  held_certificate_number: string | null;
+  held_expiry_date: string | null;
+  days_remaining: number | null;
+}
+
+export interface ComplianceEvaluation {
+  is_compliant: boolean;
+  score_percent: number;
+  mandatory_total: number;
+  mandatory_passed: number;
+  gaps_count: number;
+  seafarer: { id: number; seafarer_code: string; full_name: string; nationality_iso2: string };
+  vessel: { id: number; name: string; imo_number: string; flag_iso2: string };
+  rank: { id: number; code: string; name: string };
+  requirements: ComplianceRequirementResult[];
+}
+
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(TOKEN_KEY);
@@ -325,4 +449,64 @@ export async function fetchExpiringCertificates(
   days = 90
 ): Promise<ExpiringCertificatesResponse> {
   return apiFetch(`/crewing/certificates/expiring?days=${days}`);
+}
+
+export async function fetchFleetReadiness(): Promise<FleetReadinessResponse> {
+  return apiFetch("/fleet/readiness");
+}
+
+export async function fetchVesselDetail(
+  id: number | string
+): Promise<{ data: Vessel; readiness: VesselReadiness }> {
+  return apiFetch(`/fleet/vessels/${id}`);
+}
+
+export async function createVessel(
+  payload: Record<string, unknown>
+): Promise<{ data: Vessel }> {
+  return apiFetch("/fleet/vessels", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function upsertVesselSafeManning(
+  vesselId: number | string,
+  payload: {
+    rank_id: number;
+    min_required_count: number;
+    target_complement_count: number;
+  }
+): Promise<unknown> {
+  return apiFetch(`/fleet/vessels/${vesselId}/safe-manning`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function assignCrewToVessel(
+  vesselId: number | string,
+  payload: {
+    seafarer_id: number;
+    rank_id: number;
+    sign_on_date: string;
+    expected_relief_date?: string | null;
+    bypass_compliance?: boolean;
+  }
+): Promise<unknown> {
+  return apiFetch(`/fleet/vessels/${vesselId}/assign-crew`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function checkCompliance(payload: {
+  seafarer_id: number;
+  vessel_id: number;
+  rank_id: number;
+}): Promise<{ data: ComplianceEvaluation }> {
+  return apiFetch("/fleet/compliance-check", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

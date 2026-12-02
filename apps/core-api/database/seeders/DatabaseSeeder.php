@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             MasterDataSeeder::class,
             CrewingSampleSeeder::class,
+            FleetSampleSeeder::class,
         ]);
 
         $admin = User::updateOrCreate(

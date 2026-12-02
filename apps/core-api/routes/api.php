@@ -2,6 +2,8 @@
 
 use App\Domains\Crewing\Http\Controllers\SeafarerCertificateController;
 use App\Domains\Crewing\Http\Controllers\SeafarerController;
+use App\Domains\Fleet\Http\Controllers\ComplianceController;
+use App\Domains\Fleet\Http\Controllers\VesselController;
 use App\Domains\MasterData\Http\Controllers\MasterDataController;
 use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +44,21 @@ Route::prefix('v1')->group(function () {
             Route::get('/certificates/expiring', [SeafarerCertificateController::class, 'expiring']);
             Route::post('/certificates/{certificate}/renew', [SeafarerCertificateController::class, 'renew']);
             Route::get('/certificates/{certificate}/download-url', [SeafarerCertificateController::class, 'downloadUrl']);
+        });
+
+        Route::prefix('fleet')->group(function () {
+            Route::get('/readiness', [VesselController::class, 'readiness']);
+            Route::get('/vessels', [VesselController::class, 'index']);
+            Route::post('/vessels', [VesselController::class, 'store']);
+            Route::get('/vessels/{vessel}', [VesselController::class, 'show']);
+            Route::put('/vessels/{vessel}', [VesselController::class, 'update']);
+            Route::post('/vessels/{vessel}/safe-manning', [VesselController::class, 'upsertSafeManning']);
+            Route::post('/vessels/{vessel}/statutory-certificates', [VesselController::class, 'storeStatutoryCertificate']);
+            Route::post('/vessels/{vessel}/assign-crew', [VesselController::class, 'assignCrew']);
+
+            Route::get('/compliance-rules', [ComplianceController::class, 'rules']);
+            Route::post('/compliance-rules', [ComplianceController::class, 'storeRule']);
+            Route::post('/compliance-check', [ComplianceController::class, 'check']);
         });
     });
 });
