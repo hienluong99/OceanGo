@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class MasterDataApiTest extends TestCase
@@ -27,8 +28,15 @@ class MasterDataApiTest extends TestCase
             ]);
     }
 
+    public function test_master_data_requires_authentication(): void
+    {
+        $this->getJson('/api/v1/master-data/summary')->assertUnauthorized();
+    }
+
     public function test_master_data_summary_returns_seeded_collections(): void
     {
+        Sanctum::actingAs(User::where('email', 'admin@oceango.local')->firstOrFail());
+
         $response = $this->getJson('/api/v1/master-data/summary')->assertOk();
 
         $this->assertGreaterThanOrEqual(20, count($response->json('countries')));
@@ -41,6 +49,8 @@ class MasterDataApiTest extends TestCase
 
     public function test_ports_endpoint_supports_search_and_eca_filter(): void
     {
+        Sanctum::actingAs(User::where('email', 'admin@oceango.local')->firstOrFail());
+
         $this->getJson('/api/v1/master-data/ports?q=SGSIN')
             ->assertOk()
             ->assertJsonCount(1, 'data')
@@ -55,6 +65,8 @@ class MasterDataApiTest extends TestCase
 
     public function test_ranks_endpoint_filters_by_department(): void
     {
+        Sanctum::actingAs(User::where('email', 'admin@oceango.local')->firstOrFail());
+
         $response = $this->getJson('/api/v1/master-data/ranks?department=deck')->assertOk();
         $this->assertNotEmpty($response->json('data'));
 
