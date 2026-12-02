@@ -1,5 +1,7 @@
 <?php
 
+use App\Domains\Crewing\Http\Controllers\SeafarerCertificateController;
+use App\Domains\Crewing\Http\Controllers\SeafarerController;
 use App\Domains\MasterData\Http\Controllers\MasterDataController;
 use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +26,22 @@ Route::prefix('v1')->group(function () {
             Route::get('/vessel-types', [MasterDataController::class, 'vesselTypes']);
             Route::get('/certificate-types', [MasterDataController::class, 'certificateTypes']);
             Route::get('/currencies', [MasterDataController::class, 'currencies']);
+        });
+
+        Route::prefix('crewing')->group(function () {
+            Route::get('/seafarers', [SeafarerController::class, 'index']);
+            Route::post('/seafarers', [SeafarerController::class, 'store']);
+            Route::get('/seafarers/{seafarer}', [SeafarerController::class, 'show']);
+            Route::put('/seafarers/{seafarer}', [SeafarerController::class, 'update']);
+            Route::post('/seafarers/{seafarer}/transition', [SeafarerController::class, 'transition']);
+            Route::post('/seafarers/{seafarer}/sea-services', [SeafarerController::class, 'storeSeaService']);
+
+            Route::post('/seafarers/{seafarer}/certificates/presign-upload', [SeafarerCertificateController::class, 'presignUpload']);
+            Route::post('/seafarers/{seafarer}/certificates', [SeafarerCertificateController::class, 'store']);
+
+            Route::get('/certificates/expiring', [SeafarerCertificateController::class, 'expiring']);
+            Route::post('/certificates/{certificate}/renew', [SeafarerCertificateController::class, 'renew']);
+            Route::get('/certificates/{certificate}/download-url', [SeafarerCertificateController::class, 'downloadUrl']);
         });
     });
 });

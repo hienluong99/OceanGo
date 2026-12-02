@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AppHeader } from "@/components/AppHeader";
 import {
   fetchMasterDataSummary,
   fetchMe,
   getStoredToken,
-  logout,
   MasterDataSummary,
   UserProfile,
 } from "@/lib/api";
@@ -102,11 +102,6 @@ export default function DashboardPage() {
     [data, query]
   );
 
-  async function handleLogout() {
-    await logout();
-    router.replace("/login");
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-300">
@@ -117,42 +112,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-600 font-bold text-white">
-              OG
-            </span>
-            <div>
-              <h1 className="text-lg font-bold text-white">
-                OceanGo Maritime ERP
-              </h1>
-              <p className="text-xs text-slate-400">
-                Phase 0 — Master Data &amp; Access Control
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4">
-            {user && (
-              <div className="text-right">
-                <div className="text-sm font-medium text-white">
-                  {user.name}
-                </div>
-                <div className="text-xs text-sky-400">
-                  {user.roles.map((r) => r.name).join(", ")}
-                </div>
-              </div>
-            )}
-            <button
-              onClick={handleLogout}
-              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
-            >
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </header>
+      <AppHeader user={user} />
 
       <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
         {error && (

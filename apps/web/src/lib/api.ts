@@ -83,6 +83,83 @@ export interface MasterDataSummary {
   currencies: Currency[];
 }
 
+export interface SeafarerSeaService {
+  id: number;
+  vessel_name: string;
+  imo_number: string | null;
+  vessel_type?: { id: number; code: string; name: string };
+  rank?: { id: number; code: string; name: string };
+  flag_iso2: string | null;
+  gross_tonnage: number | null;
+  engine_kw: number | null;
+  sign_on_date: string;
+  sign_off_date: string | null;
+  sign_off_reason: string | null;
+  duration_days: number;
+}
+
+export interface SeafarerCertificate {
+  id: number;
+  seafarer_id: number;
+  certificate_type_id: number;
+  certificate_type?: CertificateType;
+  certificate_number: string;
+  issuing_country_iso2: string | null;
+  issuing_authority: string | null;
+  issue_date: string | null;
+  expiry_date: string | null;
+  is_lifetime: boolean;
+  s3_key: string | null;
+  file_name: string | null;
+  version: number;
+  is_current: boolean;
+  status: "valid" | "expiring_soon" | "expired" | "pending_ocr";
+  days_remaining: number | null;
+  alert_level: "green" | "amber" | "red";
+  seafarer?: {
+    id: number;
+    seafarer_code: string;
+    full_name: string;
+    status: string;
+    rank?: { id: number; code: string; name: string };
+  };
+}
+
+export interface Seafarer {
+  id: number;
+  seafarer_code: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  date_of_birth: string;
+  nationality_iso2: string;
+  nationality?: { iso2: string; name: string };
+  rank_id: number;
+  rank?: { id: number; code: string; name: string; department: string };
+  seaman_book_number: string | null;
+  passport_number: string | null;
+  home_airport: string | null;
+  phone: string | null;
+  email: string | null;
+  next_of_kin_name: string | null;
+  next_of_kin_phone: string | null;
+  next_of_kin_relation: string | null;
+  status: string;
+  certificates_count?: number;
+  sea_services?: SeafarerSeaService[];
+  certificates?: SeafarerCertificate[];
+}
+
+export interface ExpiringCertificatesResponse {
+  data: SeafarerCertificate[];
+  summary: {
+    total: number;
+    expired: number;
+    red_30d: number;
+    amber_90d: number;
+  };
+}
+
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(TOKEN_KEY);
@@ -157,4 +234,95 @@ export async function logout(): Promise<void> {
 
 export async function fetchMasterDataSummary(): Promise<MasterDataSummary> {
   return apiFetch("/master-data/summary");
+}
+
+export async function fetchSeafarers(params?: {
+  status?: string;
+  q?: string;
+}): Promise<{ data: Seafarer[] }> {
+  const sp = new URLSearchParams();
+  if (params?.status) sp.set("status", params.status);
+  if (params?.q) sp.set("q", params.q);
+  const qs = sp.toString();
+  return apiFetch(`/crewing/seafarers${qs ? `?${qs}` : ""}`);
+}
+
+export async function fetchSeafarer(id: number | string): Promise<{
+  data: Seafarer;
+  allowed_next_statuses: string[];
+}> {
+  return apiFetch(`/crewing/seafarers/${id}`);
+}
+
+export async function createSeafarer(
+  payload: Record<string, unknown>
+): Promise<{ data: Seafarer }> {
+  return apiFetch("/crewing/seafarers", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function transitionSeafarer(
+  id: number | string,
+  status: string
+): Promise<{ data: Seafarer; allowed_next_statuses: string[] }> {
+  return apiFetch(`/crewing/seafarers/${id}/transition`, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
+}
+
+export async function addSeaService(
+  seafarerId: number | string,
+  payload: Record<string, unknown>
+): Promise<{ data: SeafarerSeaService }> {
+  return apiFetch(`/crewing/seafarers/${seafarerId}/sea-services`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function presignCertificateUpload(
+  seafarerId: number | string,
+  payload: { certificate_type_id: number; file_name: string; mime_type: string }
+): Promise<{
+  data: { upload_url: string; s3_key: string; bucket: string };
+}> {
+  return apiFetch(`/crewing/seafarers/${seafarerId}/certificates/presign-upload`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createCertificate(
+  seafarerId: number | string,
+  payload: Record<string, unknown>
+): Promise<{ data: SeafarerCertificate }> {
+  return apiFetch(`/crewing/seafarers/${seafarerId}/certificates`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function renewCertificate(
+  certId: number,
+  payload: Record<string, unknown>
+): Promise<{ data: SeafarerCertificate }> {
+  return apiFetch(`/crewing/certificates/${certId}/renew`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getCertificateDownloadUrl(
+  certId: number
+): Promise<{ data: { download_url: string; file_name: string | null } }> {
+  return apiFetch(`/crewing/certificates/${certId}/download-url`);
+}
+
+export async function fetchExpiringCertificates(
+  days = 90
+): Promise<ExpiringCertificatesResponse> {
+  return apiFetch(`/crewing/certificates/expiring?days=${days}`);
 }
