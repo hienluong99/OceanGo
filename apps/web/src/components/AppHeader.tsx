@@ -25,6 +25,11 @@ export function AppHeader({ user }: { user: UserProfile | null }) {
       label: "Fleet & MSMC",
       active: pathname.startsWith("/fleet"),
     },
+    {
+      href: "/rotation",
+      label: "Rotation & SEA",
+      active: pathname.startsWith("/rotation"),
+    },
   ];
 
   return (

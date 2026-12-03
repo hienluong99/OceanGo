@@ -14,6 +14,7 @@ Thumbs.db
 # Docker & LocalStack runtime data
 .docker-data/
 infra/localstack/volume/
+.oceango-dev.pids
 
 # Node.js / Next.js / React Native
 node_modules/

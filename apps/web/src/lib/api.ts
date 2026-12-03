@@ -284,6 +284,84 @@ export interface ComplianceEvaluation {
   requirements: ComplianceRequirementResult[];
 }
 
+export interface SeafarerContract {
+  id: number;
+  contract_number: string;
+  seafarer_id: number;
+  vessel_id: number;
+  rank_id: number;
+  contract_start_date: string;
+  duration_months: number;
+  contract_end_date: string;
+  basic_wage: number;
+  currency_code: string;
+  repatriation_port_unlocode: string | null;
+  cba_reference: string | null;
+  status: "draft" | "signed" | "active" | "completed" | "terminated";
+  seafarer?: { id: number; seafarer_code: string; full_name: string };
+  vessel?: { id: number; imo_number: string; name: string };
+  rank?: { id: number; code: string; name: string };
+}
+
+export interface CrewChangeChecklist {
+  id: number;
+  crew_rotation_id: number;
+  item_code: string;
+  title: string;
+  is_completed: boolean;
+  completed_at: string | null;
+}
+
+export interface CrewRotation {
+  id: number;
+  rotation_code: string;
+  vessel_id: number;
+  rank_id: number;
+  port_unlocode: string | null;
+  planned_date: string;
+  joining_seafarer_id: number;
+  off_signing_seafarer_id: number | null;
+  sea_contract_id: number | null;
+  port_agent_name: string | null;
+  port_agent_contact: string | null;
+  flight_reference: string | null;
+  ok_to_board_status: string;
+  visa_status: string;
+  status: "draft" | "approved" | "executed" | "cancelled";
+  vessel?: { id: number; imo_number: string; name: string; flag_iso2?: string };
+  rank?: { id: number; code: string; name: string };
+  port?: { unlocode: string; name: string };
+  joining_seafarer?: { id: number; seafarer_code: string; full_name: string };
+  off_signing_seafarer?: { id: number; seafarer_code: string; full_name: string } | null;
+  sea_contract?: { id: number; contract_number: string; status: string } | null;
+  checklists?: CrewChangeChecklist[];
+}
+
+export interface ImoCrewListResponse {
+  form: string;
+  generated_at: string;
+  vessel: {
+    name: string;
+    imo_number: string;
+    call_sign: string | null;
+    flag_state: string;
+    vessel_type: string | null;
+  };
+  crew_count: number;
+  crew: Array<{
+    no: number;
+    family_name: string;
+    given_names: string;
+    rank: string;
+    rank_code: string;
+    nationality: string;
+    date_of_birth: string | null;
+    seaman_book_number: string | null;
+    passport_number: string | null;
+    sign_on_date: string;
+  }>;
+}
+
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(TOKEN_KEY);
@@ -509,4 +587,85 @@ export async function checkCompliance(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export async function fetchRotations(): Promise<{ data: CrewRotation[] }> {
+  return apiFetch("/rotation/rotations");
+}
+
+export async function createRotation(
+  payload: Record<string, unknown>
+): Promise<{ data: CrewRotation }> {
+  return apiFetch("/rotation/rotations", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approveRotation(
+  id: number
+): Promise<{ data: CrewRotation }> {
+  return apiFetch(`/rotation/rotations/${id}/approve`, { method: "POST" });
+}
+
+export async function executeRotation(
+  id: number
+): Promise<{ data: CrewRotation }> {
+  return apiFetch(`/rotation/rotations/${id}/execute`, { method: "POST" });
+}
+
+export async function toggleChecklist(
+  checklistId: number,
+  isCompleted: boolean
+): Promise<{ data: CrewChangeChecklist }> {
+  return apiFetch(`/rotation/checklists/${checklistId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_completed: isCompleted }),
+  });
+}
+
+export async function fetchContracts(): Promise<{ data: SeafarerContract[] }> {
+  return apiFetch("/rotation/contracts");
+}
+
+export async function createContract(
+  payload: Record<string, unknown>
+): Promise<{ data: SeafarerContract }> {
+  return apiFetch("/rotation/contracts", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function signContract(
+  id: number
+): Promise<{ data: SeafarerContract }> {
+  return apiFetch(`/rotation/contracts/${id}/sign`, { method: "POST" });
+}
+
+export async function fetchImoCrewList(
+  vesselId: number | string
+): Promise<{ data: ImoCrewListResponse }> {
+  return apiFetch(`/rotation/vessels/${vesselId}/imo-crew-list`);
+}
+
+export async function downloadImoCrewListCsv(
+  vesselId: number | string,
+  imoNumber: string
+): Promise<void> {
+  const token = getStoredToken();
+  const res = await fetch(
+    `${API_BASE_URL}/rotation/vessels/${vesselId}/imo-crew-list/csv`,
+    {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }
+  );
+  if (!res.ok) throw new Error("Failed to export IMO FAL-5 CSV");
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `IMO-FAL5-${imoNumber}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }

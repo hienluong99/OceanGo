@@ -4,6 +4,7 @@ namespace App\Domains\Crewing\Models;
 
 use App\Domains\MasterData\Models\Country;
 use App\Domains\MasterData\Models\Rank;
+use App\Domains\Rotation\Models\SeafarerContract;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -76,5 +77,10 @@ class Seafarer extends Model
     public function currentCertificates(): HasMany
     {
         return $this->hasMany(SeafarerCertificate::class)->where('is_current', true)->orderBy('expiry_date');
+    }
+
+    public function contracts(): HasMany
+    {
+        return $this->hasMany(SeafarerContract::class)->orderByDesc('contract_start_date');
     }
 }

@@ -5,6 +5,8 @@ use App\Domains\Crewing\Http\Controllers\SeafarerController;
 use App\Domains\Fleet\Http\Controllers\ComplianceController;
 use App\Domains\Fleet\Http\Controllers\VesselController;
 use App\Domains\MasterData\Http\Controllers\MasterDataController;
+use App\Domains\Rotation\Http\Controllers\ContractController;
+use App\Domains\Rotation\Http\Controllers\RotationController;
 use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +61,21 @@ Route::prefix('v1')->group(function () {
             Route::get('/compliance-rules', [ComplianceController::class, 'rules']);
             Route::post('/compliance-rules', [ComplianceController::class, 'storeRule']);
             Route::post('/compliance-check', [ComplianceController::class, 'check']);
+        });
+
+        Route::prefix('rotation')->group(function () {
+            Route::get('/contracts', [ContractController::class, 'index']);
+            Route::post('/contracts', [ContractController::class, 'store']);
+            Route::post('/contracts/{contract}/sign', [ContractController::class, 'sign']);
+
+            Route::get('/rotations', [RotationController::class, 'index']);
+            Route::post('/rotations', [RotationController::class, 'store']);
+            Route::post('/rotations/{rotation}/approve', [RotationController::class, 'approve']);
+            Route::post('/rotations/{rotation}/execute', [RotationController::class, 'execute']);
+            Route::patch('/checklists/{checklist}', [RotationController::class, 'toggleChecklist']);
+
+            Route::get('/vessels/{vessel}/imo-crew-list', [RotationController::class, 'imoCrewList']);
+            Route::get('/vessels/{vessel}/imo-crew-list/csv', [RotationController::class, 'imoCrewListCsv']);
         });
     });
 });
