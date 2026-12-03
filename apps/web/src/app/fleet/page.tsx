@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppShell";
 import {
   checkCompliance,
   ComplianceEvaluation,
@@ -148,26 +148,19 @@ export default function FleetPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <AppHeader user={user} />
-
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white">
-              Fleet &amp; Minimum Safe Manning (MSMC)
-            </h1>
-            <p className="text-sm text-slate-400">
-              Vessel Particulars, Statutory Readiness &amp; STCW Compliance Matrix
-            </p>
-          </div>
-          <button
-            onClick={() => setShowAddVessel((v) => !v)}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500"
-          >
-            {showAddVessel ? "Close Form" : "+ Add Vessel"}
-          </button>
-        </div>
+    <AppShell
+      user={user}
+      title="Fleet & Minimum Safe Manning (MSMC)"
+      subtitle="Vessel Particulars, Statutory Readiness & STCW Compliance Matrix"
+      actions={
+        <button
+          onClick={() => setShowAddVessel((v) => !v)}
+          className="rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
+        >
+          {showAddVessel ? "Close Form" : "+ Add Vessel"}
+        </button>
+      }
+    >
 
         {error && (
           <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
@@ -551,8 +544,7 @@ export default function FleetPage() {
             )}
           </section>
         )}
-      </main>
-    </div>
+    </AppShell>
   );
 }
 

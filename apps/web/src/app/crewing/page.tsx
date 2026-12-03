@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppShell";
 import {
   createSeafarer,
   ExpiringCertificatesResponse,
@@ -136,26 +136,19 @@ export default function CrewingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <AppHeader user={user} />
-
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white">
-              Crewing &amp; STCW Certificates
-            </h1>
-            <p className="text-sm text-slate-400">
-              Seafarer Pool, Lifecycle State Machine &amp; Expiry Alert Radar
-            </p>
-          </div>
-          <button
-            onClick={() => setShowCreate((v) => !v)}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500"
-          >
-            {showCreate ? "Close Form" : "+ Add Seafarer"}
-          </button>
-        </div>
+    <AppShell
+      user={user}
+      title="Crewing & STCW Certificates"
+      subtitle="Seafarer Pool, Lifecycle State Machine & Expiry Alert Radar"
+      actions={
+        <button
+          onClick={() => setShowCreate((v) => !v)}
+          className="rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
+        >
+          {showCreate ? "Close Form" : "+ Add Seafarer"}
+        </button>
+      }
+    >
 
         {error && (
           <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
@@ -430,7 +423,6 @@ export default function CrewingPage() {
             </table>
           </div>
         </section>
-      </main>
-    </div>
+    </AppShell>
   );
 }

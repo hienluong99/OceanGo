@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppShell";
 import {
   approveRotation,
   createContract,
@@ -231,42 +231,32 @@ export default function RotationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <AppHeader user={user} />
-
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white">
-              Crew Rotation, SEA Contracts &amp; IMO FAL Form 5
-            </h1>
-            <p className="text-sm text-slate-400">
-              Key Rank Handover Guard (Master/CO &amp; CE/2E), MLC 2006 SEA &amp;
-              Sign-On/Off Automation
-            </p>
-          </div>
-          <div className="flex gap-2">
-            {(
-              [
-                ["rotations", "Crew Change Plans"],
-                ["contracts", "SEA Contracts (MLC)"],
-                ["fal5", "IMO FAL Form 5"],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setTab(key)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                  tab === key
-                    ? "bg-sky-600 text-white"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+    <AppShell
+      user={user}
+      title="Crew Rotation, SEA Contracts & IMO FAL Form 5"
+      subtitle="Key Rank Handover Guard (Master/CO & CE/2E), MLC 2006 SEA & Sign-On/Off"
+    >
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["rotations", "Crew Change Plans"],
+            ["contracts", "SEA Contracts (MLC)"],
+            ["fal5", "IMO FAL Form 5"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              tab === key
+                ? "bg-sky-600 text-white"
+                : "bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
         {message && (
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300">
@@ -756,7 +746,6 @@ export default function RotationPage() {
             )}
           </div>
         )}
-      </main>
-    </div>
+    </AppShell>
   );
 }

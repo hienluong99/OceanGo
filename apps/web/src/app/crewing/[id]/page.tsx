@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppShell";
 import {
   addSeaService,
   createCertificate,
@@ -254,20 +254,18 @@ function SeafarerDetailContent() {
 
   if (!seafarer) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100">
-        <AppHeader user={user} />
-        <div className="mx-auto max-w-4xl p-8 text-rose-300">
-          Seafarer not found.
-        </div>
-      </div>
+      <AppShell user={user} title="Seafarer Profile">
+        <div className="p-8 text-rose-300">Seafarer not found.</div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <AppHeader user={user} />
-
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
+    <AppShell
+      user={user}
+      title={`${seafarer.full_name} (${seafarer.seafarer_code})`}
+      subtitle={`${seafarer.rank?.code ?? ""} — ${seafarer.rank?.name ?? ""}`}
+    >
         <div className="flex items-center justify-between">
           <Link
             href="/crewing"
@@ -657,7 +655,6 @@ function SeafarerDetailContent() {
             </table>
           </div>
         </section>
-      </main>
-    </div>
+    </AppShell>
   );
 }

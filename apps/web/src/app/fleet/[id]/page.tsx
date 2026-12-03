@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { AppHeader } from "@/components/AppHeader";
+import { AppShell } from "@/components/AppShell";
 import {
   assignCrewToVessel,
   fetchMasterDataSummary,
@@ -151,18 +151,18 @@ function VesselDetailContent() {
 
   if (!vessel || !readiness) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100">
-        <AppHeader user={user} />
+      <AppShell user={user} title="Vessel Particulars">
         <div className="p-8 text-rose-300">Vessel not found.</div>
-      </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <AppHeader user={user} />
-
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
+    <AppShell
+      user={user}
+      title={`${vessel.name} (IMO ${vessel.imo_number})`}
+      subtitle={`${vessel.vessel_type?.name ?? ""} • Flag ${vessel.flag_iso2}`}
+    >
         <Link href="/fleet" className="text-sm text-sky-400 hover:underline">
           &larr; Back to Fleet Readiness
         </Link>
@@ -513,7 +513,6 @@ function VesselDetailContent() {
             </table>
           </div>
         </section>
-      </main>
-    </div>
+    </AppShell>
   );
 }
