@@ -5,6 +5,8 @@ use App\Domains\Crewing\Http\Controllers\SeafarerController;
 use App\Domains\Fleet\Http\Controllers\ComplianceController;
 use App\Domains\Fleet\Http\Controllers\VesselController;
 use App\Domains\MasterData\Http\Controllers\MasterDataController;
+use App\Domains\Payroll\Http\Controllers\PayrollController;
+use App\Domains\Payroll\Http\Controllers\RestHoursController;
 use App\Domains\Rotation\Http\Controllers\ContractController;
 use App\Domains\Rotation\Http\Controllers\RotationController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -76,6 +78,19 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/vessels/{vessel}/imo-crew-list', [RotationController::class, 'imoCrewList']);
             Route::get('/vessels/{vessel}/imo-crew-list/csv', [RotationController::class, 'imoCrewListCsv']);
+        });
+
+        Route::prefix('payroll')->group(function () {
+            Route::get('/wage-scales', [PayrollController::class, 'wageScales']);
+            Route::get('/runs', [PayrollController::class, 'runs']);
+            Route::post('/runs/generate', [PayrollController::class, 'generate']);
+            Route::post('/runs/{payrollRun}/approve', [PayrollController::class, 'approve']);
+            Route::post('/allotments', [PayrollController::class, 'storeAllotment']);
+            Route::post('/cash-advances', [PayrollController::class, 'storeCashAdvance']);
+
+            Route::get('/rest-hours', [RestHoursController::class, 'index']);
+            Route::post('/rest-hours', [RestHoursController::class, 'store']);
+            Route::post('/rest-hours/{record}/lock', [RestHoursController::class, 'lock']);
         });
     });
 });

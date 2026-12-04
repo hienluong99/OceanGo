@@ -362,6 +362,70 @@ export interface ImoCrewListResponse {
   }>;
 }
 
+export interface WageScale {
+  id: number;
+  name: string;
+  rank?: { id: number; code: string; name: string };
+  basic_wage: number;
+  fixed_overtime: number;
+  leave_pay: number;
+  seniority_allowance: number;
+  tanker_allowance: number;
+  currency_code: string;
+}
+
+export interface PayrollItem {
+  id: number;
+  seafarer_id: number;
+  days_onboard: number;
+  days_in_month: number;
+  pro_rata_basic: number;
+  pro_rata_fot: number;
+  leave_pay: number;
+  allowances: number;
+  war_risk_days: number;
+  war_risk_bonus: number;
+  gross_pay: number;
+  allotment_deduction: number;
+  ctm_deduction: number;
+  slop_chest_deduction: number;
+  net_payable_onboard: number;
+  seafarer?: { id: number; seafarer_code: string; full_name: string };
+  rank?: { id: number; code: string; name: string };
+}
+
+export interface PayrollRun {
+  id: number;
+  run_code: string;
+  vessel_id: number;
+  period_month: string;
+  war_risk_days: number;
+  currency_code: string;
+  total_gross: number;
+  total_allotments: number;
+  total_deductions: number;
+  total_net_onboard: number;
+  status: "draft" | "approved" | "paid";
+  vessel?: { id: number; imo_number: string; name: string };
+  items: PayrollItem[];
+}
+
+export interface WorkRestRecord {
+  id: number;
+  vessel_id: number;
+  seafarer_id: number;
+  record_date: string;
+  slots: number[];
+  total_rest_hours: number;
+  total_work_hours: number;
+  is_compliant: boolean;
+  violations: Array<{ rule: string; message: string }>;
+  corrective_action: string | null;
+  master_locked_at: string | null;
+  seafarer?: { id: number; seafarer_code: string; full_name: string };
+  vessel?: { id: number; imo_number: string; name: string };
+}
+
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
   return localStorage.getItem(TOKEN_KEY);
@@ -668,4 +732,60 @@ export async function downloadImoCrewListCsv(
   a.download = `IMO-FAL5-${imoNumber}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+export async function fetchWageScales(): Promise<{ data: WageScale[] }> {
+  return apiFetch("/payroll/wage-scales");
+}
+
+export async function fetchPayrollRuns(): Promise<{ data: PayrollRun[] }> {
+  return apiFetch("/payroll/runs");
+}
+
+export async function generatePortageBill(payload: {
+  vessel_id: number;
+  period_month: string;
+  war_risk_days: number;
+}): Promise<{ data: PayrollRun }> {
+  return apiFetch("/payroll/runs/generate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approvePayrollRun(id: number): Promise<{ data: PayrollRun }> {
+  return apiFetch(`/payroll/runs/${id}/approve`, { method: "POST" });
+}
+
+export async function storeCashAdvance(
+  payload: Record<string, unknown>
+): Promise<unknown> {
+  return apiFetch("/payroll/cash-advances", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchRestHours(params?: {
+  seafarer_id?: number;
+}): Promise<{ data: WorkRestRecord[] }> {
+  const qs = params?.seafarer_id ? `?seafarer_id=${params.seafarer_id}` : "";
+  return apiFetch(`/payroll/rest-hours${qs}`);
+}
+
+export async function saveRestHours(payload: {
+  vessel_id: number;
+  seafarer_id: number;
+  record_date: string;
+  slots: number[];
+  corrective_action?: string | null;
+}): Promise<{ data: WorkRestRecord }> {
+  return apiFetch("/payroll/rest-hours", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function lockRestRecord(id: number): Promise<{ data: WorkRestRecord }> {
+  return apiFetch(`/payroll/rest-hours/${id}/lock`, { method: "POST" });
 }

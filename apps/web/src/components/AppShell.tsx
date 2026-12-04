@@ -75,12 +75,22 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
           </svg>
         ),
       },
+      {
+        href: "/payroll",
+        label: "Payroll & MLC Rest",
+        match: (p) => p.startsWith("/payroll"),
+        icon: (
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+        ),
+      },
     ],
   },
 ];
 
 const UPCOMING_MODULES = [
-  { label: "Payroll & MLC Rest", phase: "Phase 4" },
   { label: "Voyage & Laytime", phase: "Phase 5" },
   { label: "Live AIS & CII", phase: "Phase 6" },
 ];
@@ -128,6 +138,7 @@ export function AppShell({
     { label: "Seafarer Pool & STCW Certificates", href: "/crewing", tag: "Crewing" },
     { label: "Fleet Readiness & MSMC", href: "/fleet", tag: "Fleet" },
     { label: "Crew Rotation Plans & SEA Contracts", href: "/rotation", tag: "Rotation" },
+    { label: "Portage Bill, Payroll & MLC Rest Hours", href: "/payroll", tag: "Payroll" },
   ].filter((q) =>
     q.label.toLowerCase().includes(quickQuery.trim().toLowerCase())
   );
